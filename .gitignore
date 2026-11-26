@@ -1,0 +1,77 @@
+# Committed on purpose, do not ignore:
+#   Cargo.lock            the application's dependency graph, kept identical on every machine
+#   .cargo/config.toml    shared, target-conditioned build settings (linkers, rustflags)
+#   assets/**/*.meta      Bevy asset processor settings
+
+# --- Rust / Cargo ---
+/target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# --- Bevy ---
+# Asset processor output, regenerated from assets/
+/imported_assets/
+
+# --- Profiling and GPU captures ---
+# Bevy `trace_chrome` output, written to the working directory
+/trace-*.json
+*.tracy
+# Xcode Instruments, Xcode GPU frame capture
+*.trace/
+*.gputrace/
+# RenderDoc, PIX, Windows Performance Recorder
+*.rdc
+*.wpix
+*.etl
+# cargo-flamegraph
+/flamegraph*.svg
+/cargo-flamegraph.stacks
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+# Resource forks left on exFAT/FAT drives and network shares
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+.DocumentRevisions-V100
+
+# --- Windows ---
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+*.dmp
+
+# --- Editors and IDEs ---
+# VS Code: share settings, tasks, launch configs, and recommended extensions
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+.history/
+# Visual Studio (Windows debugging)
+.vs/
+# JetBrains / RustRover
+.idea/
+*.iml
+# Vim / Emacs
+*.swp
+*.swo
+*~
+\#*\#
+
+# --- Claude Code: per-user files ---
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
