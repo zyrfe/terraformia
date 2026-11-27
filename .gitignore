@@ -13,6 +13,10 @@
 # Asset processor output, regenerated from assets/
 /imported_assets/
 
+# --- Bench ---
+# terra_bench reports and screenshots. Numbers worth keeping go in docs/notes/.
+/bench/results/
+
 # --- Profiling and GPU captures ---
 # Bevy `trace_chrome` output, written to the working directory
 /trace-*.json

@@ -1,0 +1,13 @@
+// Deliberately unattainable frame and memory budgets, for checking that the
+// harness reports a failure and exits non-zero. Not a real target.
+(
+    resolution: (1920, 1080),
+    mean_frame_ms: 0.05,
+    worst_frame_ms: 0.1,
+    main_thread_streaming_ms: 2.0,
+    peak_memory_mib: 64.0,
+    zoom_hemisphere_to_50m_s: 6.0,
+    full_detail_after_stop_s: 1.0,
+    edit_to_visible_ms: 100.0,
+    load_to_interactive_s: 5.0,
+)

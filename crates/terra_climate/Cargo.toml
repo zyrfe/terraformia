@@ -1,0 +1,18 @@
+[package]
+name = "terra_climate"
+description = "Insolation, temperature, atmosphere profile."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Simulation crate: plain Rust, no rendering dependency (ROADMAP invariant 2).
+[dependencies]
+terra_core.workspace = true
+terra_terrain.workspace = true
+terra_celestial.workspace = true
+glam.workspace = true
+
+[lints]
+workspace = true

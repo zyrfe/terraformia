@@ -12,7 +12,7 @@ The requirements, invariants, and exit criteria in this document are fixed unles
 
 | Stage | Name | Status |
 | --- | --- | --- |
-| S0 | Workspace and measurement harness | Not started |
+| S0 | Workspace and measurement harness | Done 2026-11-26, see [notes](notes/S0.md) |
 | S1 | Planet frame and static globe | Not started |
 | S2 | Streaming detail and the zoom | Not started |
 | S3 | Deformable terrain | Not started |
@@ -42,7 +42,7 @@ Packages cite these by number.
 
 ## Targets and budgets
 
-**Baseline hardware.** An Apple M1 with 8 GB, and a Ryzen 7 3800X with a discrete GPU of similar class. The PC GPU is an [open decision](#open-decisions).
+**Baseline hardware.** An Apple M1 with 16 GB, and a Ryzen 7 3800X with an RTX 3060 12 GB. The M1's integrated GPU is far weaker than the 3060, so the M1 is the binding case for rendering. The PC is the check that nothing depends on Apple hardware or Metal.
 
 **Development machine.** Current development is on an M1 Max with 32 GB, which is well above baseline. Until a base M1 is available, the harness provides a baseline-proxy mode: worker threads capped at 4, render target at four times the pixel count of 1080p, and the memory budget asserted. Proxy results are provisional and must be labelled as such.
 
@@ -54,7 +54,7 @@ Packages cite these by number.
 | Mean frame time | 16.7 ms or less |
 | Worst frame in a scripted flight, after warm-up | 33.3 ms or less |
 | Main-thread time spent on streaming and uploads | 2 ms per frame or less |
-| Process memory, including GPU allocations | 3 GB or less |
+| Process memory, including GPU allocations | 4 GB or less |
 | Zoom from hemisphere view to 50 m altitude | 6 s, with full detail present within 1 s of the camera stopping |
 | Terrain edit to visible change | 100 ms or less |
 | Load of a saved world to first interactive frame | 5 s or less |
@@ -82,6 +82,20 @@ Every stage keeps these true.
 - *Render frame*: centred on the camera, 32-bit. Only the renderer uses it.
 
 **Time.** Simulation time is a 64-bit count of seconds advanced in fixed steps. Orbits and rotation are closed-form functions of time, so they tolerate any time warp or skip. Stepped systems such as climate and liquid transfer declare a maximum step. Under high warp they sub-step or switch to an averaged form.
+
+Day length, year length, and time warp are parameters, and their gameplay values will be settled later. The engine must be correct across these bounds:
+
+| Parameter | Bounds |
+| --- | --- |
+| Rotation period | 2 hours to tidally locked, prograde or retrograde |
+| Orbital period | 1 day to 1,000 years |
+| Orbital eccentricity | 0 to 0.9 |
+| Obliquity | 0° to 180° |
+| Stars in the system | 1 to 4 |
+| Moons, or sibling moons of a giant | 0 to 8 |
+| Time warp | Paused to 1,000,000× |
+
+Tests and presets should sit at the ends of these ranges as well as in the middle. If a bound proves too costly to support, record the measurement and propose a narrower one.
 
 **Terrain addresses.** The planet is an icosahedron whose 20 triangular faces subdivide recursively, each triangle into four.
 - A *level* is a subdivision depth. Level 0 is a whole face.
@@ -144,7 +158,7 @@ S4.1 and S4.2 are headless and can start as soon as S1.1 lands, in parallel with
 
 Goal: an empty window, and the tools to tell whether anything built later meets its budget.
 
-- **S0.1 Workspace.** Create the workspace and crates above. Pin the current stable Bevy (0.20 at the time of writing; check crates.io). Add one command that runs formatting, `clippy -D warnings`, and all tests.
+- **S0.1 Workspace.** Create the workspace and crates above. Initialise the project with the latest stable Bevy on crates.io, which was 0.20.1 on 2026-11-26. Stay on the latest stable release as the project proceeds, upgrading between stages and never in the middle of one. Add one command that runs formatting, `clippy -D warnings`, and all tests.
 - **S0.2 Bench harness.** `terra_bench` runs a named scenario: a scripted camera path and input sequence against a named world and system preset. It records every frame time, peak memory, and screenshots at marked waypoints. It writes a JSON report and exits non-zero if a budget is exceeded. It supports baseline-proxy mode and records the machine it ran on.
 - **S0.3 Debug overlay.** An in-app overlay with a frame-time graph and named counters that later stages register, such as patches drawn and tasks pending.
 
@@ -158,7 +172,7 @@ Goal: a correctly sized planet with no precision artefacts, drawn at one fixed d
 
 - **S1.1 Core math and addressing.** In `terra_core`: frames, direction-to-address and address-to-direction, parent, children, and neighbours including across face edges and around the 12 icosahedron corners, canonical addresses for shared samples, and the area each sample represents. Property-test all of it.
 - **S1.2 Base terrain function.** A seeded, deterministic elevation for any direction on the sphere, stable in 64-bit at 1 m spacing. It must be band-limited by level, so that a coarse level is a faithful average of the fine levels beneath it. Include world presets `moon_min`, `earthlike`, and `max`. Measure samples per second per core.
-- **S1.3 Floating origin and static globe.** Evaluate `big_space` against the pinned Bevy version. If it is unsupported or unsuitable, write the minimal camera-relative transform system instead. Draw the globe at a fixed level with a simple orbit camera.
+- **S1.3 Floating origin and static globe.** Evaluate `big_space` against the pinned Bevy version. On 2026-11-26 its only release for Bevy 0.20 was a release candidate, 0.14.0-rc.0. If it is unsuitable, or too unstable to depend on, write the minimal camera-relative transform system instead. Draw the globe at a fixed level with a simple orbit camera.
 
 Exit:
 - On `max`, converting a body-frame position within 10 km of the camera to the render frame has error under 0.1 mm, tested at the equator, a pole, a face edge, and an icosahedron corner.
@@ -207,7 +221,7 @@ Hypotheses under test: a single elevation per direction plus a fill layer is eno
 
 Goal: R4 and R6, and the geometric half of R5. Light at any place and time follows from where the bodies are.
 
-- **S4.1 System model.** In `terra_celestial`: a hierarchy of bodies on Keplerian orbits about their parent or a shared barycentre, covering multiple stars, a planet with moons, and a world that is itself a moon of a giant. Each body has a radius, a rotation period, and an axis in any orientation. The state of every body is a closed-form function of time. Presets: `earthlike`, `binary`, `gas_giant_moon`, `tilted` (98° obliquity), `eccentric` (eccentricity 0.7), and `stress` (three stars, four moons).
+- **S4.1 System model.** In `terra_celestial`: a hierarchy of bodies on Keplerian orbits about their parent or a shared barycentre, covering multiple stars, a planet with moons, and a world that is itself a moon of a giant. Each body has a radius, a rotation period, and an axis in any orientation. The state of every body is a closed-form function of time. Presets: `earthlike`, `binary`, `gas_giant_moon`, `tilted` (98° obliquity), `eccentric` (eccentricity 0.7), and `stress` (four stars, eight moons, eccentricity 0.9, at the upper bounds above).
 - **S4.2 Sky queries.** For a body-frame point and time: each star's direction, angular size, and irradiance by inverse-square distance; the fraction of each star's disc hidden by any moon or parent; light reflected from moons and a parent giant; and local solar time for each star.
 - **S4.3 Lighting.** One directional light per star, with colour from its temperature and illuminance from the sky query. Decide and measure a shadow policy, starting with cascaded shadows for the brightest star only. Eclipse shadows are evaluated per pixel in orbital views, so the shadow of a moon is a spot crossing the globe, and as a scalar near the ground.
 - **S4.4 Sky and atmosphere.** Star discs at correct angular size, moons and a parent giant with correct phase, a star field, and an atmosphere defined per world. Evaluate Bevy's built-in atmosphere first, from the ground and from orbit, with several suns. Measure its cost on baseline. Replace it only if it fails.
@@ -228,7 +242,7 @@ Goal: R5. Temperature follows from light received, so eccentric orbits and extre
 
 - **S5.1 Insolation field.** A coarse global grid on the icosahedral lattice, around level 6. Each cell accumulates flux from every star, including eclipses and reflected light, as instantaneous and running-mean values.
 - **S5.2 Temperature.** An energy balance per cell with albedo and thermal inertia by surface type, a greenhouse parameter per world, and lateral heat diffusion. Temperature at a point adds a lapse rate with elevation. Air density and pressure at altitude come from a per-world atmosphere profile.
-- **S5.3 Warp stability and overlays.** Stepping remains stable and gives consistent seasonal results from 1× to the maximum time warp. Temperature and insolation can be draped on the globe as overlays.
+- **S5.3 Warp stability and overlays.** Stepping remains stable and gives consistent seasonal results across the time-warp bounds, on worlds at both ends of the rotation and orbital period bounds. Temperature and insolation can be draped on the globe as overlays.
 
 Exit:
 - `earthlike` annual-mean insolation at the top of the atmosphere is about 417 W/m² at the equator and 173 W/m² at the poles, within five percent.
@@ -287,7 +301,7 @@ Exit:
 Goal: R8. Prove with stand-ins that the gameplay layers can be built on the contracts, before anyone builds them.
 
 - **S9.1 Anchors and index.** Anchored entities, a spatial index on terrain addresses, and interest tiers per region.
-- **S9.2 Build lattice.** Address the triangular lattice at a named build level. Drape its grid lines on the terrain within a radius of the cursor. Level a hexagonal pad through the S3 interface and place a stand-in on it.
+- **S9.2 Build lattice.** Address the triangular lattice at a named build level, starting with the level whose triangle edge is nearest 8 m. Report the actual edge length on `moon_min`, `earthlike`, and `max`, and how much it varies across a face, so the cell size can be judged in practice. Drape its grid lines on the terrain within a radius of the cursor. Level a hexagonal pad through the S3 interface and place a stand-in on it.
 - **S9.3 Movers.** Stand-in boxes that follow the ground, follow a liquid surface, and hold an altitude in the air, each using only the public queries. Instances draw in tiers by projected size: full mesh, simplified mesh, a point of light, nothing.
 - **S9.4 Scenario.** Bench scenario `entities`: 10,000 static stand-ins and 1,000 movers spread over a region, through a zoom sweep and a terrain edit beneath some of them.
 
@@ -314,7 +328,7 @@ Exit:
 1. Read [AGENTS.md](../AGENTS.md), [DESIGN.md](DESIGN.md), and this document's Requirements, Invariants, Frames, Contracts, and your stage.
 2. Stay inside the crates your package names. If you must change another crate's public interface, make the smallest change that works and list it in your report.
 3. Put logic in the simulation crates and test it headless. Keep `terra_engine` thin.
-4. Before reporting, run the check command from S0.1 and the bench scenarios your stage names. Open the screenshots and look at them.
+4. Before reporting, run the check command from S0.1 (`cargo ci`) and the bench scenarios your stage names (`cargo scenario <name>`, and `--proxy` for baseline-proxy mode). Open the screenshots and look at them.
 5. If a proposed technique misses its budget, try an alternative. Write what you measured and what you chose in `docs/notes/<stage>.md`.
 6. Update the status table and the contract table if either changed.
 7. Report what you built, where the evidence is, what deviates from this document, and what remains open. Do not report an exit criterion as met unless you ran it. If you could not run a windowed scenario, say so.
@@ -325,13 +339,11 @@ These belong to the project owner. Each has a proposal that packages should assu
 
 | Decision | Proposal |
 | --- | --- |
-| GPU for the 3800X baseline | GTX 1650 or RX 570 class with 4 GB |
 | Engine-only frame budget | 60 fps at 1080p on baseline, as in the budget table |
+| Engine-only memory budget | 4 GB, leaving the rest of a 16 GB M1 for the system and the gameplay layers |
 | Finest terrain sample spacing | About 1 m |
-| Build lattice cell size | Triangle edge near 8 m. Because levels halve from the face edge, the exact size varies with planet radius by up to a factor of two unless the face is first divided by a per-world integer |
-| Day length in real time and maximum time warp | Undecided. This sets how hard S5.3 is |
+| Build lattice cell size | Start with a triangle edge near 8 m and judge it in S9.2. Because levels halve from the face edge, the exact size varies with planet radius by up to a factor of two unless the face is first divided by a per-world integer |
 | Several liquids on one world | Allowed, one substance per body of liquid, no mixing |
-| Version control | The directory is not a git repository. Parallel agents need one |
 | Access to a base M1 and the baseline PC | Needed by S10.3. Proxy mode until then |
 
 ## Deferred

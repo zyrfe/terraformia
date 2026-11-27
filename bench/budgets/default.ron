@@ -1,0 +1,16 @@
+// The engine-only budgets from docs/ROADMAP.md, "Targets and budgets".
+// Every limit is an upper bound except `resolution`, the minimum rendered size.
+// Override one with `--budget NAME=VALUE`, or pass another file with `--budgets`.
+(
+    resolution: (1920, 1080),
+    mean_frame_ms: 16.7,
+    // After warm-up. Any frame over this is a stutter, and one stutter fails.
+    worst_frame_ms: 33.3,
+    main_thread_streaming_ms: 2.0,
+    // 4 GB, as MiB.
+    peak_memory_mib: 4096.0,
+    zoom_hemisphere_to_50m_s: 6.0,
+    full_detail_after_stop_s: 1.0,
+    edit_to_visible_ms: 100.0,
+    load_to_interactive_s: 5.0,
+)

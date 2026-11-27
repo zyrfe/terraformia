@@ -1,0 +1,17 @@
+[package]
+name = "terra_impact"
+description = "Impact schedule, crater shapes, secondary effects."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Simulation crate: plain Rust, no rendering dependency (ROADMAP invariant 2).
+[dependencies]
+terra_core.workspace = true
+terra_terrain.workspace = true
+glam.workspace = true
+
+[lints]
+workspace = true

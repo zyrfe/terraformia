@@ -1,0 +1,8 @@
+// The S0 placeholder world. Nothing draws a planet yet; the engine shows a test
+// scene and records which world was named. S1.2 adds `moon_min`, `earthlike`,
+// and `max` alongside this file.
+(
+    description: "S0 placeholder: Moon radius, no terrain.",
+    radius_m: 1737400.0,
+    seed: 0,
+)

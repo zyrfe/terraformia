@@ -1,0 +1,24 @@
+[package]
+name = "terra_engine"
+description = "Bevy plugins: streaming, meshing, materials, sky, liquid surfaces, camera, anchors, ECS wiring."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bevy.workspace = true
+wgpu.workspace = true
+terra_core.workspace = true
+terra_terrain.workspace = true
+terra_celestial.workspace = true
+terra_climate.workspace = true
+terra_liquid.workspace = true
+terra_impact.workspace = true
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+objc2-metal.workspace = true
+
+[lints]
+workspace = true

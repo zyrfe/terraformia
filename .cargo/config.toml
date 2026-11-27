@@ -1,0 +1,14 @@
+# Shared cargo settings, committed on purpose (see .gitignore).
+
+[alias]
+# Workspace tasks that need nothing but cargo: see xtask/src/main.rs.
+xtask = "run --quiet --package xtask --"
+# The check command: formatting, clippy -D warnings, all tests, and the rule
+# that simulation crates never depend on rendering.
+ci = "xtask check"
+# Run a bench scenario. Always a release build, so the numbers mean something.
+#   cargo scenario trivial
+#   cargo scenario trivial --proxy
+#   cargo scenario trivial --budget mean_frame_ms=0.05
+#   cargo scenario --help
+scenario = "run --release --package terra_bench --bin terra_bench -- run"

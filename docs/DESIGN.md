@@ -46,6 +46,8 @@ Meteors strike intermittently. An impact deforms the ground through the same ter
 
 ## Industry and logistics
 
+The player calls the first buildings down from orbit. A power station unfolds on its landing feet, and a machine shop opens its cargo shell into a work deck. Once the player can quarry, process, and shape local materials, the buildings themselves become products of the settlement. A pump house can stand on stone from the channel it drains. The proposed building designs trace that transition from orbital freight to local construction. [Building concept art](concepts/buildings/README.md)
+
 Captain of Industry is the reference for physical material flow. Here, progression concentrates work into a few exceptionally capable machines. The intended scale reaches equipment roughly ten times the size of today’s largest earthmovers and networks on the order of a hundred gargantuan trains. The operator’s stairs, service vehicles, trackside equipment, and time it takes a consist to clear a switch should make that scale legible.
 
 For a sense of throughput, a rectangular cut 1 km long, 100 m wide, and 20 m deep yields 2 million m³ of material. At an illustrative density of 2.5 t/m³, a train carrying 50,000 tonnes would make 100 loaded trips. These figures give the design a scale to test. In play, the actual excavation profile and material determine the load.
@@ -73,6 +75,6 @@ Build one watershed on a full-radius planet, one editable divide, two basins, on
 - Make two different cuts from the same starting save. Water must first cross at each chosen outlet. Convert the excavated volume to tonnes using the density of each material, then account for that mass in deliveries, train cargo, and remaining stockpiles.
 - On the largest proposed planet, cut across a terrain-patch boundary. Zoom from rail height to orbit, pan away, save, reload, and return. Check the cut, shoreline, track alignment, train cargo, and camera stability.
 - Capture Survey, First Water, and Breakthrough from the same overlook. The route of the excavation, the destination of the spoil, and the cause of the flood should be apparent in the images.
-- The baseline machines are an Apple M1 and a Ryzen 7 3800X-class PC. Use 1080p at 30 fps as the floor for the complete game. The [engine roadmap](ROADMAP.md) sets a tighter budget for the engine alone. Record frame times and peak memory during excavation, the breach, and the descent from orbit. Performance remains unmeasured.
+- The baseline machines are an Apple M1 with 16 GB and a Ryzen 7 3800X with an RTX 3060 12 GB. Use 1080p at 30 fps as the floor for the complete game. The [engine roadmap](ROADMAP.md) sets a tighter budget for the engine alone. Record frame times and peak memory during excavation, the breach, and the descent from orbit. Performance remains unmeasured.
 
 After the breach works, use the same save to test a pioneer species, a population overshoot, and its visible effect on the shoreline. Build out the mature harbor to test the fourth view. Those tests should inform the minimum Mac specification, the smallest supported excavation, and how much ecological time passes during a freight project.

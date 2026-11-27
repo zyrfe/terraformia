@@ -1,0 +1,18 @@
+// S0 smoke test: the placeholder scene, one orbit, a close-up, two captures.
+// Exercises warm-up, timed camera motion, holds, and screenshots.
+Scenario(
+    description: "S0 smoke test: orbit the placeholder scene and capture two views.",
+    world: "placeholder",
+    system: "placeholder",
+    camera: (position: (6.0, 4.0, 6.0), target: (0.0, 0.5, 0.0)),
+    steps: [
+        // Pipelines compile and the first frames settle. Recorded, not judged.
+        Warmup(seconds: 2.0, min_frames: 120),
+        Capture(name: "start"),
+        Orbit(center: (0.0, 0.5, 0.0), axis: (0.0, 1.0, 0.0), degrees: 360.0, seconds: 6.0),
+        MoveTo(pose: (position: (2.6, 1.6, 3.4), target: (0.0, 0.6, 0.0)), seconds: 2.0),
+        Hold(seconds: 1.0),
+        Capture(name: "close"),
+        Hold(seconds: 1.0),
+    ],
+)

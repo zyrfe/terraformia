@@ -1,0 +1,38 @@
+// Measures the debug overlay's cost and captures it.
+//
+// The overlay is shown during warm-up: the first time it is drawn, its shader and
+// pipelines are created, which stalled the render thread for 300-460 ms on the
+// development machine. After warm-up it alternates hidden and shown in 2-second
+// holds, four times each, so drift in machine load affects both equally. Compare
+// the hidden holds (steps 3, 7, 11, 15) with the shown holds (steps 5, 9, 13, 17)
+// in the report's per-step statistics. The run is marked provisional because the
+// overlay is visible during measured frames.
+Scenario(
+    description: "Debug overlay: alternate it hidden and shown to measure its cost, and capture the window.",
+    world: "placeholder",
+    system: "placeholder",
+    camera: (position: (6.0, 4.0, 6.0), target: (0.0, 0.5, 0.0)),
+    steps: [
+        Input(KeyTap(F3)),
+        Warmup(seconds: 3.0, min_frames: 180),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Input(KeyTap(F3)),
+        Hold(seconds: 2.0),
+        Capture(name: "overlay", source: window),
+        Input(KeyTap(F3)),
+        Hold(seconds: 1.0),
+    ],
+)
